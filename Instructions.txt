@@ -1,0 +1,5 @@
+1. Open Project in Python IDE Environment (PyCharm Recommended)
+
+2. Open terminal and type "python -m pip install flask"
+
+3. Compile app.py & open "http://127.0.0.1:5000" in browser
