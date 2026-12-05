@@ -1,0 +1,710 @@
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --navy: #024034;
+    --navy-light: #1b2b43;
+    --teal: #31cbb0;
+    --blue: #68a9f5;
+    --muted: #9cabc0;
+    --panel-bg: #024034;
+    --accent-yellow: #ffd166;
+}
+
+body {
+    margin: 0;
+    background: #261e2b;
+    color: white;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.page {
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 20px 34px 30px;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.brand {
+    text-align: center;
+    font-size: clamp(42px, 5vw, 64px);
+    font-weight: 400;
+    letter-spacing: -2px;
+    margin: 4px 0 28px;
+    color: #fafafa;
+}
+
+.brand span {
+    color: #cc0022;
+}
+
+.flash {
+    background: #024034;
+    color: #e0f8f1;
+    border: 2px solid #31cbb0;
+    padding: 11px 15px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+}
+
+/* ============================================================
+   MAIN DASHBOARD
+   ============================================================ */
+
+.dashboard {
+    display: grid;
+    grid-template-columns: minmax(230px, 0.62fr) minmax(0, 1.38fr);
+    gap: 30px;
+    align-items: start;
+}
+
+.section-label {
+    text-align: center;
+    font-size: 18px;
+    margin-bottom: 10px;
+    color: white;
+}
+
+/* ============================================================
+   OUTPUT PANEL
+   ============================================================ */
+
+.output-panel {
+    min-height: 390px;
+    padding: 22px 14px 14px;
+    background: var(--panel-bg);
+    border: 2px solid white;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    color: white;
+}
+
+.metric {
+    text-align: center;
+    padding: 5px 0;
+}
+
+.metric-label {
+    font-size: 17px;
+    margin-bottom: 6px;
+}
+
+.metric-value {
+    font-size: 14px;
+    font-weight: 700;
+    color: yellow;
+}
+
+.total-cost {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.4);
+    padding: 13px 4px 0;
+    font-size: 14px;
+    color: white;
+}
+
+.total-cost strong {
+    font-size: 19px;
+    color: yellow;
+}
+
+/* ============================================================
+   INPUT SUMMARY
+   ============================================================ */
+
+.input-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    min-height: 75px;
+    align-items: center;
+    padding: 12px 10px;
+    margin-bottom: 22px;
+    gap: 8px;
+    background: var(--panel-bg);
+    border: 2px solid white;
+}
+
+.input-summary div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    text-align: center;
+    color: white;
+}
+
+.input-summary strong {
+    color: yellow;
+    font-size: 21px;
+}
+
+.input-summary span {
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+/* ============================================================
+   REGIONAL ROAD NETWORK
+   ============================================================ */
+
+.network-card {
+    background: var(--panel-bg);
+    padding: 13px 14px 10px;
+    color: white;
+    margin-bottom: 20px;
+    overflow: hidden;
+    border: 2px solid white;
+}
+
+.network-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 2px 4px 7px;
+}
+
+.network-heading span {
+    font-weight: 700;
+}
+
+.network-heading small {
+    color: white;
+    font-size: 11px;
+}
+
+svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* ============================================================
+   ROAD EDGES
+   ============================================================ */
+
+.road-edge {
+    stroke: white;
+    stroke-width: 3;
+    opacity: 0.65;
+    transition:
+        stroke 0.2s,
+        stroke-width 0.2s,
+        opacity 0.2s;
+}
+
+.edge-label {
+    fill: #f0f4fa;
+    font-size: 12px;
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: var(--panel-bg);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+}
+
+/* ============================================================
+   ROAD NODES
+   ============================================================ */
+
+.patient-node {
+    fill: blue;
+    stroke: #d5e7ff;
+    stroke-width: 2;
+}
+
+.clinic-node {
+    fill: red;
+    stroke: #d0fff4;
+    stroke-width: 2;
+}
+
+.both-node {
+    fill: #b58af4;
+    stroke: #efe4ff;
+    stroke-width: 2;
+}
+
+.regular-node {
+    fill: #63738b;
+    stroke: #cbd4e0;
+    stroke-width: 2;
+}
+
+.node-label {
+    fill: white;
+    text-anchor: middle;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.recommended-ring {
+    fill: none;
+    stroke: var(--accent-yellow);
+    stroke-width: 4;
+    stroke-dasharray: 6 5;
+}
+
+/* ============================================================
+   SHORTEST PATH CONTROLS
+   ============================================================ */
+
+.path-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin: 10px 0;
+}
+
+.path-controls div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.path-controls label {
+    color: #c6d0df;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.path-controls select {
+    background: var(--panel-bg);
+    color: white;
+    border: 1px solid white;
+    padding: 9px;
+    border-radius: 5px;
+}
+
+/* ============================================================
+   SELECTED SHORTEST ROUTE INFORMATION
+   ============================================================ */
+
+.selected-path {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 10px;
+    padding: 11px;
+    margin: 12px 0;
+    background: var(--panel-bg);
+    border: 1px solid white;
+    border-radius: 6px;
+}
+
+.selected-path div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.selected-path span {
+    color: #aebbd0;
+    font-size: 11px;
+}
+
+.selected-path strong {
+    color: #ffffff;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   HIGHLIGHTED SHORTEST-PATH EDGES
+   ============================================================ */
+
+.road-edge.highlighted-edge {
+    stroke: var(--accent-yellow);
+    stroke-width: 7;
+    opacity: 1;
+    filter: drop-shadow(0 0 5px var(--accent-yellow));
+}
+
+/* Highlight nodes belonging to the selected route. */
+.path-node {
+    stroke: var(--accent-yellow) !important;
+    stroke-width: 5 !important;
+}
+
+/* ============================================================
+   NETWORK LEGEND
+   ============================================================ */
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    color: #c6d0df;
+    font-size: 11px;
+    padding: 7px 3px 0;
+}
+
+.dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 5px;
+}
+
+.dot.patient {
+    background: blue;
+}
+
+.dot.clinic {
+    background: red;
+}
+
+.dot.regular {
+    background: #63738b;
+}
+
+.dot.path {
+    background: var(--accent-yellow);
+    box-shadow: 0 0 5px var(--accent-yellow);
+}
+
+.dot.recommended {
+    background: var(--accent-yellow);
+}
+
+/* ============================================================
+   SCENARIOS
+   ============================================================ */
+
+.scenario-card {
+    padding: 13px 15px 15px;
+    background: var(--panel-bg);
+    border: 2px solid white;
+    color: white;
+}
+
+.scenario-card h2 {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 15px;
+    color: white;
+}
+
+.scenario-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.scenario-grid form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.scenario-grid label {
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    min-height: 20px;
+    color: #c6d0df;
+}
+
+select,
+button {
+    font: inherit;
+}
+
+.scenario-grid select {
+    width: 100%;
+    padding: 9px 7px;
+    border: 1px solid white;
+    border-radius: 5px;
+    background: #012b23;
+    color: white;
+    font-size: 12px;
+}
+
+button {
+    border: 1px solid white;
+    border-radius: 5px;
+    padding: 9px 12px;
+    background: #087e6c;
+    color: white;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+button:hover {
+    filter: brightness(1.1);
+}
+
+.scenario-grid button {
+    background: #055949;
+}
+
+.scenario-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.scenario-footer form {
+    flex: 1;
+}
+
+.scenario-footer button {
+    width: 100%;
+}
+
+button.secondary {
+    background: #012b23;
+    color: #c6d0df;
+    border: 1px solid #c6d0df;
+}
+
+button.recommend {
+    background: #087e6c;
+    border-color: var(--accent-yellow);
+    color: yellow;
+}
+
+/* ============================================================
+   GREEDY CLINIC RECOMMENDATION
+   ============================================================ */
+
+.recommendation {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 13px;
+    padding: 11px;
+    border-radius: 6px;
+    background: #012b23;
+    border: 1px solid var(--accent-yellow);
+    color: white;
+    font-size: 13px;
+}
+
+.recommendation strong {
+    color: yellow;
+}
+
+.recommendation small {
+    color: #c6d0df;
+}
+
+/* ============================================================
+   RESULT TABLES
+   ============================================================ */
+
+.details {
+    margin-top: 28px;
+    background: var(--panel-bg);
+    border: 2px solid white;
+    padding: 20px;
+    color: white;
+}
+
+.details-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.details h2 {
+    font-size: 21px;
+    margin: 0 0 13px;
+    color: white;
+}
+
+.details-heading p {
+    color: #c6d0df;
+    font-size: 12px;
+    margin: 0 0 13px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    color: white;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 11px 9px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    white-space: nowrap;
+}
+
+th {
+    color: yellow;
+    background: #012b23;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-bottom: 1px solid white;
+}
+
+tbody tr:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+/* ============================================================
+   ADDITIONAL RESULT PANELS
+   ============================================================ */
+
+.lower-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.detail-panel {
+    background: #012b23;
+    border: 1px solid white;
+    padding: 14px;
+    min-width: 0;
+    color: white;
+}
+
+.detail-panel h3 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    color: white;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    padding-bottom: 8px;
+}
+
+.detail-panel p {
+    font-size: 12px;
+    color: #c6d0df;
+    margin: 7px 0;
+}
+
+.unserved-row,
+.capacity-row > div:first-child {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 13px;
+}
+
+.unserved-row strong,
+.capacity-row strong {
+    color: yellow;
+}
+
+/* Clinic capacity progress bar. */
+.bar {
+    height: 7px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+}
+
+.bar i {
+    display: block;
+    height: 100%;
+    background: #31cbb0;
+    border-radius: 10px;
+}
+
+.success-text {
+    color: #31cbb0 !important;
+}
+
+.note {
+    line-height: 1.5;
+}
+
+.empty {
+    color: var(--accent-yellow);
+    font-size: 14px;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+
+footer {
+    text-align: center;
+    color: #c6d0df;
+    font-size: 11px;
+    padding: 20px 0 0;
+}
+
+/* ============================================================
+   RESPONSIVE LAYOUT
+   ============================================================ */
+
+@media (max-width: 850px) {
+    .page {
+        padding: 16px;
+    }
+
+    .dashboard {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .output-panel {
+        min-height: auto;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .total-cost {
+        grid-column: 1 / -1;
+    }
+
+    .lower-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .scenario-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .input-summary {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: 14px;
+    }
+
+    .scenario-footer {
+        flex-direction: column;
+    }
+
+    .network-heading {
+        flex-direction: column;
+    }
+
+    .path-controls {
+        grid-template-columns: 1fr;
+    }
+
+    .selected-path {
+        grid-template-columns: 1fr;
+    }
+}

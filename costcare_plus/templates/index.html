@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CostCare+</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="page">
+
+    <header class="brand">
+        CostCare<span>+</span>
+    </header>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash">
+                {% for message in messages %}
+                    {{ message }}
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+
+    <main class="dashboard">
+
+        <!-- OUTPUT PANEL -->
+        <section class="output-column">
+
+            <div class="section-label">Output</div>
+
+            <div class="output-panel">
+
+                {% set ns = namespace(travel=0, pocket=0) %}
+
+                {% for item in result.assignments %}
+                    {% set ns.travel = ns.travel + item.travel_cost * item.people %}
+                    {% set ns.pocket = ns.pocket + item.price * item.people %}
+                {% endfor %}
+
+                <div class="metric">
+                    <div class="metric-label">Travel Cost</div>
+                    <div class="metric-value">
+                        ${{ "%.2f"|format(ns.travel) }}
+                    </div>
+                </div>
+
+                <div class="metric">
+                    <div class="metric-label">Out-of-Pocket</div>
+                    <div class="metric-value">
+                        ${{ "%.2f"|format(ns.pocket) }}
+                    </div>
+                </div>
+
+                <div class="metric">
+                    <div class="metric-label">Under Capacity</div>
+                    <div class="metric-value">
+                        {{ result.assigned }} / {{ total_demand }} served
+                    </div>
+                </div>
+
+                <div class="metric">
+                    <div class="metric-label">Insurance</div>
+                    <div class="metric-value">
+                        Eligible assignments only
+                    </div>
+                </div>
+
+                <div class="metric">
+                    <div class="metric-label">Budget Constraints</div>
+                    <div class="metric-value">
+                        {{ result.unserved }} unserved
+                    </div>
+                </div>
+
+                <div class="total-cost">
+                    <span>Total Combined Cost</span>
+                    <strong>
+                        ${{ "%.2f"|format(result.total_cost) }}
+                    </strong>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- INPUT AND NETWORK PANEL -->
+        <section class="main-column">
+
+            <div class="section-label">Input</div>
+
+            <div class="input-summary">
+
+                <div>
+                    <strong>{{ patients|length }}</strong>
+                    <span>Patient<br>Groups</span>
+                </div>
+
+                <div>
+                    <strong>{{ clinics|length }}</strong>
+                    <span>Healthcare<br>Facilities</span>
+                </div>
+
+                <div>
+                    <strong>{{ result.assigned }}</strong>
+                    <span>Patients<br>Assigned</span>
+                </div>
+
+                <div>
+                    <strong>{{ result.unserved }}</strong>
+                    <span>Patients<br>Unserved</span>
+                </div>
+
+            </div>
+
+
+            <!-- REGIONAL ROAD NETWORK -->
+            <section class="network-card">
+
+                <div class="network-heading">
+                    <span>Regional Road Network</span>
+                    <small>Weighted travel time (minutes)</small>
+                </div>
+
+
+                <!-- SHORTEST PATH SELECTION -->
+                <div class="path-controls">
+
+                    <div>
+                        <label for="pathPatient">
+                            Patient Group
+                        </label>
+
+                        <select id="pathPatient"
+                                onchange="updateShortestPath()">
+
+                            {% for patient in patients %}
+                                <option value="{{ patient.id }}">
+                                    {{ patient.id }} ({{ patient.node }})
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+
+                    <div>
+                        <label for="pathClinic">
+                            Healthcare Facility
+                        </label>
+
+                        <select id="pathClinic"
+                                onchange="updateShortestPath()">
+
+                            {% for clinic in clinics %}
+                                <option value="{{ clinic.id }}">
+                                    {{ clinic.id }} ({{ clinic.node }})
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                </div>
+
+
+                <!-- SHORTEST ROUTE INFORMATION -->
+                <div class="selected-path">
+
+                    <div>
+                        <span>Shortest Route</span>
+                        <strong id="pathNodes">
+                            Calculating...
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Travel Time</span>
+                        <strong id="pathTime">
+                            -- minutes
+                        </strong>
+                    </div>
+
+                </div>
+
+
+                <!-- SVG ROAD NETWORK -->
+                <svg viewBox="0 0 840 350"
+                     role="img"
+                     aria-label="Regional road network with highlighted shortest path">
+
+                    {% set coords = {
+                        'N1': (40, 190),
+                        'N2': (165, 75),
+                        'N3': (180, 280),
+                        'N4': (325, 155),
+                        'N5': (430, 280),
+                        'N6': (555, 155),
+                        'N7': (575, 320),
+                        'N8': (715, 225),
+                        'N9': (750, 70),
+                        'N10': (810, 150)
+                    } %}
+
+
+                    <!-- ROAD EDGES -->
+                    {% for u, v, weight in road_edges %}
+
+                        <line
+                            x1="{{ coords[u][0] }}"
+                            y1="{{ coords[u][1] }}"
+                            x2="{{ coords[v][0] }}"
+                            y2="{{ coords[v][1] }}"
+                            class="road-edge"
+                            data-u="{{ u }}"
+                            data-v="{{ v }}"
+                        />
+
+                        <text
+                            x="{{ (coords[u][0] + coords[v][0]) / 2 }}"
+                            y="{{ (coords[u][1] + coords[v][1]) / 2 - 7 }}"
+                            class="edge-label"
+                        >
+                            {{ weight }}
+                        </text>
+
+                    {% endfor %}
+
+
+                    <!-- ROAD NODES -->
+                    {% for node in nodes %}
+
+                        {% set ns = namespace(patient=false, clinic=false) %}
+
+                        {% for patient in patients %}
+                            {% if patient.node == node %}
+                                {% set ns.patient = true %}
+                            {% endif %}
+                        {% endfor %}
+
+                        {% for clinic in clinics %}
+                            {% if clinic.node == node %}
+                                {% set ns.clinic = true %}
+                            {% endif %}
+                        {% endfor %}
+
+
+                        <circle
+                            cx="{{ coords[node][0] }}"
+                            cy="{{ coords[node][1] }}"
+                            r="20"
+
+                            class="{% if ns.patient and ns.clinic %}both-node{% elif ns.patient %}patient-node{% elif ns.clinic %}clinic-node{% else %}regular-node{% endif %}"
+
+                            data-node="{{ node }}"
+                        />
+
+                        <text
+                            x="{{ coords[node][0] }}"
+                            y="{{ coords[node][1] + 5 }}"
+                            class="node-label"
+                        >
+                            {{ node }}
+                        </text>
+
+                    {% endfor %}
+
+
+                    <!-- RECOMMENDED CLINIC LOCATION -->
+                    {% if recommended_node and recommended_node in nodes %}
+
+                        <circle
+                            cx="{{ coords[recommended_node][0] }}"
+                            cy="{{ coords[recommended_node][1] }}"
+                            r="29"
+                            class="recommended-ring"
+                        />
+
+                    {% endif %}
+
+                </svg>
+
+
+                <!-- NETWORK LEGEND -->
+                <div class="legend">
+
+                    <span>
+                        <i class="dot patient"></i>
+                        Patient group
+                    </span>
+
+                    <span>
+                        <i class="dot clinic"></i>
+                        Healthcare facility
+                    </span>
+
+                    <span>
+                        <i class="dot regular"></i>
+                        Road node
+                    </span>
+
+                    <span>
+                        <i class="dot path"></i>
+                        Shortest path
+                    </span>
+
+                    <span>
+                        <i class="dot recommended"></i>
+                        Recommended site
+                    </span>
+
+                </div>
+
+            </section>
+
+
+            <!-- ROUTE DATA GENERATED BY FLASK -->
+            <script id="routeData" type="application/json">
+                {{ route_paths | tojson }}
+            </script>
+
+
+            <!-- SHORTEST PATH HIGHLIGHTING -->
+            <script>
+
+                function updateShortestPath() {
+
+                    const patientId =
+                        document.getElementById("pathPatient").value;
+
+                    const clinicId =
+                        document.getElementById("pathClinic").value;
+
+                    const routeData = JSON.parse(
+                        document.getElementById("routeData").textContent
+                    );
+
+                    const route = routeData[patientId][clinicId];
+
+                    const pathNodes = route.nodes;
+                    const travelTime = route.time;
+
+
+                    // Remove the previous highlighted road edges.
+                    document.querySelectorAll(".road-edge").forEach(edge => {
+                        edge.classList.remove("highlighted-edge");
+                    });
+
+
+                    // Highlight every edge in the selected shortest path.
+                    for (let i = 0; i < pathNodes.length - 1; i++) {
+
+                        const from = pathNodes[i];
+                        const to = pathNodes[i + 1];
+
+                        document.querySelectorAll(".road-edge").forEach(edge => {
+
+                            const u = edge.dataset.u;
+                            const v = edge.dataset.v;
+
+                            if (
+                                (u === from && v === to) ||
+                                (u === to && v === from)
+                            ) {
+                                edge.classList.add("highlighted-edge");
+                            }
+
+                        });
+
+                    }
+
+
+                    // Remove previous highlighted path nodes.
+                    document.querySelectorAll("[data-node]").forEach(node => {
+                        node.classList.remove("path-node");
+                    });
+
+
+                    // Highlight all nodes belonging to the selected route.
+                    pathNodes.forEach(nodeName => {
+
+                        const node = document.querySelector(
+                            '[data-node="' + nodeName + '"]'
+                        );
+
+                        if (node) {
+                            node.classList.add("path-node");
+                        }
+
+                    });
+
+
+                    // Display the ordered route.
+                    document.getElementById("pathNodes").textContent =
+                        pathNodes.length
+                            ? pathNodes.join(" → ")
+                            : "No route available";
+
+
+                    // Display the shortest travel time.
+                    document.getElementById("pathTime").textContent =
+                        Number.isFinite(travelTime)
+                            ? travelTime + " minutes"
+                            : "Unavailable";
+
+                }
+
+
+                // Display the first patient-to-clinic route on page load.
+                document.addEventListener(
+                    "DOMContentLoaded",
+                    updateShortestPath
+                );
+
+            </script>
+
+
+            <!-- WHAT-IF SCENARIOS -->
+            <section class="scenario-card">
+
+                <h2>Scenarios</h2>
+
+                <div class="scenario-grid">
+
+
+                    <!-- CLOSING A CLINIC -->
+                    <form method="POST">
+
+                        <input type="hidden"
+                               name="action"
+                               value="close">
+
+                        <label for="clinic">
+                            Closing Clinic
+                        </label>
+
+                        <select name="clinic" id="clinic">
+
+                            <option value="">
+                                No clinic closed
+                            </option>
+
+                            {% for clinic in all_clinics %}
+                                <option
+                                    value="{{ clinic.id }}"
+                                    {% if closed_clinic == clinic.id %}selected{% endif %}
+                                >
+                                    {{ clinic.id }} ({{ clinic.node }})
+                                </option>
+                            {% endfor %}
+
+                        </select>
+
+                        <button type="submit">
+                            Apply
+                        </button>
+
+                    </form>
+
+
+                    <!-- ADDING CAPACITY -->
+                    <form method="POST">
+
+                        <input type="hidden"
+                               name="action"
+                               value="capacity">
+
+                        <label for="capacity_boost">
+                            Adding Capacity
+                        </label>
+
+                        <select name="capacity_boost"
+                                id="capacity_boost">
+
+                            <option value="0"
+                                {% if capacity_boost == 0 %}selected{% endif %}>
+                                No change
+                            </option>
+
+                            <option value="5"
+                                {% if capacity_boost == 5 %}selected{% endif %}>
+                                +5 per clinic
+                            </option>
+
+                            <option value="10"
+                                {% if capacity_boost == 10 %}selected{% endif %}>
+                                +10 per clinic
+                            </option>
+
+                            <option value="20"
+                                {% if capacity_boost == 20 %}selected{% endif %}>
+                                +20 per clinic
+                            </option>
+
+                        </select>
+
+                        <button type="submit">
+                            Apply
+                        </button>
+
+                    </form>
+
+
+                    <!-- CHANGING PRICES -->
+                    <form method="POST">
+
+                        <input type="hidden"
+                               name="action"
+                               value="prices">
+
+                        <label for="price_change">
+                            Changing Prices
+                        </label>
+
+                        <select name="price_change"
+                                id="price_change">
+
+                            <option value="0"
+                                {% if price_change == 0 %}selected{% endif %}>
+                                No change
+                            </option>
+
+                            <option value="-20"
+                                {% if price_change == -20 %}selected{% endif %}>
+                                Reduce by $20
+                            </option>
+
+                            <option value="-10"
+                                {% if price_change == -10 %}selected{% endif %}>
+                                Reduce by $10
+                            </option>
+
+                            <option value="10"
+                                {% if price_change == 10 %}selected{% endif %}>
+                                Increase by $10
+                            </option>
+
+                            <option value="20"
+                                {% if price_change == 20 %}selected{% endif %}>
+                                Increase by $20
+                            </option>
+
+                        </select>
+
+                        <button type="submit">
+                            Apply
+                        </button>
+
+                    </form>
+
+                </div>
+
+
+                <div class="scenario-footer">
+
+                    <form method="POST">
+                        <input type="hidden"
+                               name="action"
+                               value="reset">
+
+                        <button type="submit" class="secondary">
+                            Reset Scenario
+                        </button>
+                    </form>
+
+
+                    <form method="POST">
+                        <input type="hidden"
+                               name="action"
+                               value="recommend">
+
+                        <button type="submit" class="recommend">
+                            Recommend New Clinic
+                        </button>
+                    </form>
+
+                </div>
+
+
+                {% if recommendation %}
+
+                    <div class="recommendation">
+
+                        <strong>
+                            Greedy Location Recommendation:
+                            {{ recommendation.node }}
+                        </strong>
+
+                        <span>
+                            Projected cost:
+                            ${{ "%.2f"|format(recommendation.cost) }}
+                        </span>
+
+                        <span>
+                            Projected unserved patients:
+                            {{ recommendation.unserved }}
+                        </span>
+
+                        <span>
+                            Current scenario cost:
+                            ${{ "%.2f"|format(recommendation.current_cost) }}
+                        </span>
+
+                        <small>
+                            Candidate clinic assumptions: Capacity 25,
+                            visit price $35, and insurance A, B, and C accepted.
+                        </small>
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        </section>
+
+    </main>
+
+
+    <!-- FACILITY ASSIGNMENTS -->
+    <section class="details">
+
+        <div class="details-heading">
+
+            <h2>Facility Assignments</h2>
+
+            <p>
+                Minimum-cost flow assigns patient demand to eligible clinics
+                while respecting capacity and budget constraints.
+            </p>
+
+        </div>
+
+
+        {% if result.assignments %}
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Patient Group</th>
+                            <th>Healthcare Facility</th>
+                            <th>People Assigned</th>
+                            <th>Travel Time</th>
+                            <th>Visit Price</th>
+                            <th>Travel Cost</th>
+                            <th>Combined Cost / Person</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for item in result.assignments %}
+
+                            <tr>
+                                <td>{{ item.patient }}</td>
+                                <td>{{ item.clinic }}</td>
+                                <td>{{ item.people }}</td>
+                                <td>{{ item.minutes }} min</td>
+                                <td>${{ "%.2f"|format(item.price) }}</td>
+                                <td>${{ "%.2f"|format(item.travel_cost) }}</td>
+                                <td>${{ "%.2f"|format(item.unit_cost) }}</td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p class="empty">
+                No patients can currently be assigned to an eligible open clinic.
+            </p>
+
+        {% endif %}
+
+
+        <div class="lower-grid">
+
+
+            <!-- UNSERVED PATIENTS -->
+            <div class="detail-panel">
+
+                <h3>Unserved Patients</h3>
+
+                {% if result.unserved_groups %}
+
+                    {% for item in result.unserved_groups %}
+
+                        <div class="unserved-row">
+                            <span>{{ item.patient }}</span>
+                            <strong>{{ item.people }} people</strong>
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="success-text">
+                        All patient demand is assigned.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- CLINIC CAPACITY -->
+            <div class="detail-panel">
+
+                <h3>Clinic Capacity</h3>
+
+                {% for clinic in clinics %}
+
+                    <div class="capacity-row">
+
+                        <div>
+                            <span>
+                                {{ clinic.id }} · {{ clinic.node }}
+                            </span>
+
+                            <strong>
+                                {{ result.clinic_load[clinic.id] }}
+                                / {{ clinic.capacity }}
+                            </strong>
+                        </div>
+
+                        <div class="bar">
+                            <i style="width: {{ (result.clinic_load[clinic.id] / clinic.capacity * 100) if clinic.capacity else 0 }}%"></i>
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- SCENARIO SETTINGS -->
+            <div class="detail-panel">
+
+                <h3>Scenario Settings</h3>
+
+                <p>
+                    Closed clinic:
+                    <strong>{{ closed_clinic or "None" }}</strong>
+                </p>
+
+                <p>
+                    Added capacity:
+                    <strong>+{{ capacity_boost }}</strong>
+                    per open clinic
+                </p>
+
+                <p>
+                    Price adjustment:
+                    <strong>
+                        {% if price_change > 0 %}+{% endif %}
+                        ${{ price_change }}
+                    </strong>
+                    per visit
+                </p>
+
+                <p class="note">
+                    A patient can only be assigned to a clinic that accepts
+                    their insurance and whose combined visit and travel cost
+                    does not exceed the patient's budget.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- DIJKSTRA SHORTEST TRAVEL TIMES -->
+    <section class="details">
+
+        <div class="details-heading">
+
+            <h2>Shortest Travel Times</h2>
+
+            <p>
+                Dijkstra's algorithm calculates the shortest road-network
+                travel time from each patient group to every open clinic.
+            </p>
+
+        </div>
+
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Patient Group</th>
+
+                        {% for clinic in clinics %}
+                            <th>
+                                {{ clinic.id }} ({{ clinic.node }})
+                            </th>
+                        {% endfor %}
+
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for patient in patients %}
+
+                        <tr>
+
+                            <td>
+                                {{ patient.id }} ({{ patient.node }})
+                            </td>
+
+                            {% for clinic in clinics %}
+
+                                <td>
+                                    {{ routes[patient.id][clinic.id] }} min
+                                </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <footer>
+        CostCare+ · Regional Healthcare Access Planning
+    </footer>
+
+</div>
+
+</body>
+</html>
